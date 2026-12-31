@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Chấm Thi Đường Trường - Hạng B01 / B1 (Thầy Nguyên)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #2563eb;
+      --success: #16a34a;
+      --success-bg: rgba(22, 163, 74, 0.18);
+      --warning: #d97706;
+      --warning-bg: rgba(217, 119, 6, 0.18);
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button:active { transform: scale(0.98); }
+    button.primary { background: var(--primary); border-color: var(--primary); }
+    button.success { background: var(--success); border-color: var(--success); }
+    button.warning { background: var(--warning); border-color: var(--warning); }
+    button.danger { background: var(--danger); border-color: var(--danger); }
+
+    main { max-width: 1040px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #93c5fd;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    input[type="text"], select {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 14px;
+    }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 640px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .kpi .val { font-size: 26px; font-weight: 800; }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+    .kpi.pass .val { color: #4ade80; }
+    .kpi.fail .val { color: #f87171; }
+
+    .gps-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .speed-box { display: flex; align-items: baseline; gap: 6px; }
+    .speed-num { font-size: 38px; font-weight: 900; color: #38bdf8; font-variant-numeric: tabular-nums; }
+    .slider-wrap { flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px; }
+    input[type="range"] { width: 100%; accent-color: #38bdf8; height: 24px; }
+
+    .four-buttons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 720px) { .four-buttons { grid-template-columns: repeat(4, 1fr); } }
+
+    .road-btn {
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      padding: 12px;
+      border-radius: 12px;
+    }
+    .road-btn .main-lbl { font-size: 15px; font-weight: 800; }
+    .road-btn .sub-lbl { font-size: 12px; color: #cbd5e1; }
+    .badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      width: fit-content;
+    }
+    .badge.ok { background: var(--success-bg); border-color: #22c55e; color: #86efac; }
+    .badge.wait { background: var(--warning-bg); border-color: #f59e0b; color: #fcd34d; }
+
+    .runs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 12px; }
+    .run-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 13px; }
+    .run-item { padding: 5px 8px; border-radius: 6px; margin-top: 4px; background: rgba(15, 23, 42, 0.55); display: flex; justify-content: space-between; gap: 6px; }
+    .run-item.passed { border-left: 3px solid #22c55e; }
+    .run-item.open { border-left: 3px solid #f59e0b; }
+
+    .fault-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+    .fault-btn { text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; }
+    .fault-btn .pts { font-size: 12px; color: #fca5a5; font-weight: 700; }
+
+    .log-list { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+    .log-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .log-row button { padding: 5px 10px; font-size: 12px; }
+
+    .voice-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .voice-bar label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+    th { color: #93c5fd; }
+
+    @media print {
+      header, .no-print, #simSpeedSlider, .fault-grid { display: none !important; }
+      body { background: #fff; color: #000; padding: 0; }
+      .card { background: #fff; border: 1px solid #000; color: #000; }
+      .kpi, .run-box, .log-row { background: #fff; border: 1px solid #666; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>SÁT HẠCH ĐƯỜNG TRƯỜNG • HẠNG B01 / B1 (AT)</h1>
+      <p>Thầy Nguyên — TT GDNN ĐT Lái xe Đức Thịnh / Trường Trung cấp Thuận Thành</p>
+    </div>
+    <div class="header-actions no-print">
+      <button id="btnUnlockVoice" type="button" class="success">Test giọng nói</button>
+      <button id="btnPrint" type="button" class="primary">In / PDF</button>
+      <button id="btnResetExam" type="button" class="danger">Làm mới lượt</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2 class="card-title">Thông tin thí sinh &amp; xe sát hạch</h2>
+      <div class="grid-3">
+        <label class="field">Họ và tên thí sinh
+          <input id="inpCandidate" type="text" placeholder="VD: Nguyễn Văn A" />
+        </label>
+        <label class="field">Số CCCD / SBD
+          <input id="inpIdCard" type="text" placeholder="VD: 027088xxxxxx" />
+        </label>
+        <label class="field">Biển số xe / Hạng
+          <input id="inpVehicle" type="text" value="30L-378.66 • B01 (AT)" />
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="kpi-row">
+        <div class="kpi" id="kpiScoreBox">
+          <div class="val" id="kpiScore">100</div>
+          <div class="lbl">Điểm hiện tại (/100)</div>
+        </div>
+        <div class="kpi" id="kpiStatusBox">
+          <div class="val" id="kpiStatus">CHỜ</div>
+          <div class="lbl">Kết quả (≥ 80 Đạt)</div>
+        </div>
+        <div class="kpi">
+          <div class="val" id="kpiTimer">00:00</div>
+          <div class="lbl">Thời gian thi</div>
+        </div>
+        <div class="kpi">
+          <div class="val" id="kpiDistance">0.00</div>
+          <div class="lbl">Quãng đường (km)</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card no-print">
+      <h2 class="card-title">Hệ thống âm thanh &amp; giọng nói tiếng Việt</h2>
+      <div class="voice-bar">
+        <label><input id="chkVoiceEnabled" type="checkbox" checked /> Bật giọng nói</label>
+        <label>Giọng đọc:
+          <select id="selVoice"><option value="">Tự động (vi-VN)</option></select>
+        </label>
+        <label>Tốc độ đọc:
+          <input id="rngRate" type="range" min="0.8" max="1.35" step="0.05" value="1.0" style="width:110px;height:18px;" />
+          <span id="lblRate">1.00x</span>
+        </label>
+        <span id="lblVoiceStatus" style="font-size:12px;color:#94a3b8;">Chưa kích hoạt AudioContext</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">
+        <span>GPS &amp; 4 Bài thi đường trường</span>
+        <span id="gpsStatusText" style="font-size:12px;color:#38bdf8;text-transform:none;">GPS: Mô phỏng</span>
+      </h2>
+
+      <div class="gps-bar">
+        <div class="speed-box">
+          <span class="speed-num" id="speedValue">0.0</span>
+          <span style="color:#94a3b8;font-weight:700;">km/h</span>
+        </div>
+
+        <div class="slider-wrap no-print">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;">
+            <label><input id="chkSimGps" type="checkbox" checked /> Mô phỏng GPS (0–80 km/h)</label>
+            <span id="lblCoord">Lat/Lng: mô phỏng</span>
+          </div>
+          <input id="simSpeedSlider" type="range" min="0" max="80" step="0.5" value="0" />
+        </div>
+      </div>
+
+      <div class="four-buttons">
+        <button id="btnDepart" type="button" class="road-btn primary">
+          <span class="main-lbl">1. Xuất phát</span>
+          <span class="sub-lbl">Đạt khi ≥ 20 km/h</span>
+          <span id="badgeDepart" class="badge wait">Chờ</span>
+        </button>
+
+        <button id="btnAccel" type="button" class="road-btn">
+          <span class="main-lbl">2. Tăng tốc (+5)</span>
+          <span class="sub-lbl">Bấm nhiều lượt • ≥ +5 km/h</span>
+          <span id="badgeAccel" class="badge">0/0 đạt</span>
+        </button>
+
+        <button id="btnDecel" type="button" class="road-btn">
+          <span class="main-lbl">3. Giảm tốc (-5)</span>
+          <span class="sub-lbl">Bấm nhiều lượt • ≥ -5 km/h</span>
+          <span id="badgeDecel" class="badge">0/0 đạt</span>
+        </button>
+
+        <button id="btnFinish" type="button" class="road-btn warning">
+          <span class="main-lbl">4. Kết thúc</span>
+          <span class="sub-lbl">Chờ về 0 km/h để chốt</span>
+          <span id="badgeFinish" class="badge">Sẵn sàng</span>
+        </button>
+      </div>
+
+      <div class="runs-grid">
+        <div class="run-box">
+          <strong>Lịch sử lượt Tăng tốc</strong>
+          <div id="accelRunsList"><span style="color:#94a3b8;">Chưa có lượt tăng tốc.</span></div>
+        </div>
+        <div class="run-box">
+          <strong>Lịch sử lượt Giảm tốc</strong>
+          <div id="decelRunsList"><span style="color:#94a3b8;">Chưa có lượt giảm tốc.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card no-print">
+      <h2 class="card-title">
+        <span>Bảng trừ điểm lỗi (100 điểm)</span>
+        <button id="btnDisqualify" type="button" class="danger" style="padding:6px 12px;font-size:12px;">Truất quyền thi</button>
+      </h2>
+      <div class="fault-grid" id="faultGrid"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Nhật ký lỗi &amp; sự kiện (xóa từng dòng để hoàn điểm)</h2>
+      <div class="log-list" id="logList"><div style="color:#94a3b8;font-size:13px;">Chưa có lỗi nào được ghi nhận.</div></div>
+    </section>
+
+    <section class="card no-print">
+      <h2 class="card-title">
+        <span>Lịch sử sát hạch (localStorage)</span>
+        <button id="btnClearHistory" type="button" style="padding:6px 10px;font-size:12px;">Xóa lịch sử</button>
+      </h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Thời gian</th>
+              <th>Thí sinh</th>
+              <th>Điểm</th>
+              <th>Kết quả</th>
+              <th>Tăng/Giảm</th>
+              <th>Quãng đường</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      const STORAGE_KEY = 'road_exam_history_v1';
+      const RULES = { departMinSpeed: 20, deltaThreshold: 5, finishSpeed: 0, passScore: 80 };
+
+      const FAULTS = [
+        { id: 'signal_start', name: 'Không bật xi nhan khi xuất phát', pts: 5 },
+        { id: 'signal_turn', name: 'Không bật xi nhan khi chuyển làn / rẽ', pts: 5 },
+        { id: 'speed_over', name: 'Chạy quá tốc độ quy định', pts: 10 },
+        { id: 'lane_err', name: 'Không giữ đúng làn đường', pts: 10 },
+        { id: 'yield_err', name: 'Không nhường đường / xử lý kém', pts: 10 },
+        { id: 'stall_stop', name: 'Dừng xe không đúng quy định', pts: 5 },
+      ];
+
+      const VoiceEngine = {
+        enabled: true, rate: 1.0, selectedVoiceURI: '', voice: null,
+        speaking: false, unlocked: false, queue: [], watchdogTimer: null, pendingSayTimer: null, audioCtx: null,
+        init() {
+          this.refreshVoices();
+          if ('speechSynthesis' in window) {
+            const prev = window.speechSynthesis.onvoiceschanged;
+            window.speechSynthesis.onvoiceschanged = (...args) => {
+              this.refreshVoices();
+              if (typeof prev === 'function') prev.apply(window.speechSynthesis, args);
+            };
+          }
+        },
+        refreshVoices() {
+          const sel = document.getElementById('selVoice');
+          if (!('speechSynthesis' in window)) return;
+          const voices = window.speechSynthesis.getVoices() || [];
+          if (sel) {
+            const prevVal = this.selectedVoiceURI || sel.value;
+            sel.innerHTML = '<option value="">Tự động (vi-VN)</option>';
+            voices.forEach((v) => {
+              const opt = document.createElement('option');
+              opt.value = v.voiceURI;
+              opt.textContent = `${v.name} (${v.lang})`;
+              sel.appendChild(opt);
+            });
+            if (prevVal) sel.value = prevVal;
+          }
+          if (this.selectedVoiceURI) this.voice = voices.find((v) => v.voiceURI === this.selectedVoiceURI) || null;
+          if (!this.voice) this.voice = voices.find((v) => /vi(-|_)?VN/i.test(v.lang)) || voices.find((v) => /^vi/i.test(v.lang)) || null;
+        },
+        ensureAudioCtx() {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!this.audioCtx) { this.audioCtx = window.__roadExamAudioCtx || new AC(); window.__roadExamAudioCtx = this.audioCtx; }
+          if (this.audioCtx.state === 'suspended') this.audioCtx.resume().catch(() => {});
+          this.unlocked = true;
+          const lbl = document.getElementById('lblVoiceStatus');
+          if (lbl) lbl.textContent = this.voice ? `Giọng: ${this.voice.name}` : 'AudioContext OK (dùng chuông/TTS)';
+          return this.audioCtx;
+        },
+        unlock() { this.ensureAudioCtx(); this.refreshVoices(); this.playCueAndSay('pass', 'Đã kích hoạt giọng nói tiếng Việt', { priority: true, delayMs: 70 }); },
+        playToneCue(type = 'beep') {
+          const ctx = this.ensureAudioCtx();
+          if (!ctx) return;
+          const patterns = { pass: [523.25, 659.25, 783.99], start: [440, 587.33], wait: [523.25], warn: [330, 261.63], finish: [783.99, 659.25, 523.25], beep: [880] };
+          const notes = patterns[type] || patterns.beep;
+          const now = ctx.currentTime;
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator(), gain = ctx.createGain(), t0 = now + i * 0.11;
+            osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t0);
+            gain.gain.setValueAtTime(0.001, t0); gain.gain.exponentialRampToValueAtTime(0.12, t0 + 0.02); gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
+            osc.connect(gain); gain.connect(ctx.destination); osc.start(t0); osc.stop(t0 + 0.18);
+          });
+        },
+        playCueAndSay(cueType, text, { priority = false, delayMs = 90 } = {}) {
+          try { this.playToneCue(cueType); } catch (_) {}
+          if (!this.enabled || !text) return;
+          clearTimeout(this.pendingSayTimer);
+          if (priority) {
+            this.queue = []; this.speaking = false; clearTimeout(this.watchdogTimer);
+            try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+          }
+          this.pendingSayTimer = setTimeout(() => this.say(text, { force: true }), delayMs);
+        },
+        say(text, { force = false } = {}) {
+          if (!this.enabled || !text) return;
+          if (!force && this.queue.length > 2) return;
+          this.queue.push(String(text)); this._flush();
+        },
+        _flush() {
+          if (this.speaking || this.queue.length === 0) return;
+          const text = this.queue.shift();
+          if (!('speechSynthesis' in window)) { this.playToneCue('beep'); return; }
+          this.refreshVoices();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'vi-VN'; utter.rate = this.rate; if (this.voice) utter.voice = this.voice;
+          this.speaking = true; clearTimeout(this.watchdogTimer);
+          this.watchdogTimer = setTimeout(() => { this.speaking = false; this._flush(); }, 4500);
+          const done = () => { clearTimeout(this.watchdogTimer); this.speaking = false; this._flush(); };
+          utter.onend = done; utter.onerror = () => { done(); this.playToneCue('beep'); };
+          try { window.speechSynthesis.speak(utter); } catch (_) { done(); this.playToneCue('beep'); }
+        },
+      };
+
+      const State = {
+        started: false, finished: false, pendingFinish: false, disqualified: false,
+        departed: false, departurePassed: false, speed: 0, elapsedSec: 0, timerId: null,
+        accelRuns: [], decelRuns: [], faults: [],
+      };
+
+      function getScore() { return State.disqualified ? 0 : Math.max(0, 100 - State.faults.reduce((s, f) => s + f.pts, 0)); }
+      function formatTime(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
+      function startTimer() {
+        if (State.timerId) return;
+        State.timerId = setInterval(() => {
+          if (State.started && !State.finished) { State.elapsedSec += 1; const el = document.getElementById('kpiTimer'); if (el) el.textContent = formatTime(State.elapsedSec); }
+        }, 1000);
+      }
+      function closeOpenRuns(list) { list.forEach((r) => { r.closed = true; }); }
+      function getActiveRun(list) { for (let i = list.length - 1; i >= 0; i -= 1) if (!list[i].closed) return list[i]; return null; }
+
+      function renderRuns() {
+        const accelEl = document.getElementById('accelRunsList'), decelEl = document.getElementById('decelRunsList');
+        if (accelEl) accelEl.innerHTML = State.accelRuns.length
+          ? State.accelRuns.map((r) => `<div class="run-item ${r.passed ? 'passed' : (!r.closed ? 'open' : '')}"><span>#${r.index} (${r.startSpeed.toFixed(1)} → +${r.peakDelta.toFixed(1)})</span><strong>${r.passed ? 'ĐẠT (+5)' : (!r.closed ? 'Đang mở' : 'Chưa đạt')}</strong></div>`).join('')
+          : '<span style="color:#94a3b8;">Chưa có lượt tăng tốc.</span>';
+        if (decelEl) decelEl.innerHTML = State.decelRuns.length
+          ? State.decelRuns.map((r) => `<div class="run-item ${r.passed ? 'passed' : (!r.closed ? 'open' : '')}"><span>#${r.index} (${r.startSpeed.toFixed(1)} → -${r.maxDrop.toFixed(1)})</span><strong>${r.passed ? 'ĐẠT (-5)' : (!r.closed ? 'Đang mở' : 'Chưa đạt')}</strong></div>`).join('')
+          : '<span style="color:#94a3b8;">Chưa có lượt giảm tốc.</span>';
+      }
+
+      function renderFaults() {
+        const el = document.getElementById('logList');
+        if (!el) return;
+        el.innerHTML = State.faults.length
+          ? State.faults.map((f) => `<div class="log-row"><div><strong>-${f.pts}đ</strong> • ${f.name} <span style="color:#94a3b8;">(${f.time})</span></div><button type="button" data-remove-fault="${f.uid}">Xóa / Hoàn</button></div>`).join('')
+          : '<div style="color:#94a3b8;font-size:13px;">Chưa có lỗi nào được ghi nhận.</div>';
+      }
+
+      function renderKpis() {
+        const score = getScore();
+        const scoreEl = document.getElementById('kpiScore'), statusEl = document.getElementById('kpiStatus'), statusBox = document.getElementById('kpiStatusBox'), distEl = document.getElementById('kpiDistance');
+        if (scoreEl) scoreEl.textContent = score;
+        if (distEl) distEl.textContent = (GpsController.distanceMeters / 1000).toFixed(2);
+        const isPass = !State.disqualified && score >= RULES.passScore;
+        if (statusEl && statusBox) {
+          if (!State.started && !State.finished) { statusEl.textContent = 'CHỜ'; statusBox.className = 'kpi'; }
+          else if (isPass) { statusEl.textContent = 'ĐẠT'; statusBox.className = 'kpi pass'; }
+          else { statusEl.textContent = State.disqualified ? 'TRUẤT' : 'KHÔNG ĐẠT'; statusBox.className = 'kpi fail'; }
+        }
+      }
+
+      function updateBadges() {
+        const dEl = document.getElementById('badgeDepart'), aEl = document.getElementById('badgeAccel'), dcEl = document.getElementById('badgeDecel'), fEl = document.getElementById('badgeFinish');
+        if (dEl) { dEl.textContent = State.departurePassed ? 'ĐẠT (≥ 20)' : (State.departed ? 'Chờ ≥ 20 km/h' : 'Chờ'); dEl.className = `badge ${State.departurePassed ? 'ok' : (State.departed ? 'wait' : '')}`; }
+        if (aEl) { const ok = State.accelRuns.filter((r) => r.passed).length; aEl.textContent = `${ok}/${State.accelRuns.length} đạt`; aEl.className = `badge ${ok > 0 ? 'ok' : ''}`; }
+        if (dcEl) { const ok = State.decelRuns.filter((r) => r.passed).length; dcEl.textContent = `${ok}/${State.decelRuns.length} đạt`; dcEl.className = `badge ${ok > 0 ? 'ok' : ''}`; }
+        if (fEl) { fEl.textContent = State.finished ? 'Đã kết thúc' : (State.pendingFinish ? 'Chờ 0 km/h' : 'Sẵn sàng'); fEl.className = `badge ${State.finished ? 'ok' : (State.pendingFinish ? 'wait' : '')}`; }
+        renderRuns(); renderKpis();
+      }
+
+      function startDeparture() {
+        VoiceEngine.ensureAudioCtx();
+        if (State.finished) resetExam(true);
+        State.started = true; State.departed = true; State.pendingFinish = false; startTimer();
+        if (!State.departurePassed && State.speed >= RULES.departMinSpeed) {
+          State.departurePassed = true; VoiceEngine.playCueAndSay('pass', 'Xuất phát. Đạt bài xuất phát', { priority: true });
+        } else { VoiceEngine.playCueAndSay('start', 'Bắt đầu bài xuất phát', { priority: true }); }
+        updateBadges();
+      }
+
+      function triggerAccelRun() {
+        if (!State.started || State.finished) startDeparture();
+        closeOpenRuns(State.decelRuns);
+        const run = { index: State.accelRuns.length + 1, startSpeed: State.speed, peakDelta: 0, passed: false, closed: false };
+        State.accelRuns.push(run); VoiceEngine.playCueAndSay('start', `Tăng tốc lượt ${run.index}`, { priority: true }); updateBadges();
+      }
+
+      function triggerDecelRun() {
+        if (!State.started || State.finished) startDeparture();
+        closeOpenRuns(State.accelRuns);
+        const run = { index: State.decelRuns.length + 1, startSpeed: State.speed, maxDrop: 0, passed: false, closed: false };
+        State.decelRuns.push(run); VoiceEngine.playCueAndSay('start', `Giảm tốc lượt ${run.index}`, { priority: true }); updateBadges();
+      }
+
+      function requestFinishExam() {
+        if (!State.started || State.finished) return;
+        if (State.speed > RULES.finishSpeed) { State.pendingFinish = true; updateBadges(); VoiceEngine.playCueAndSay('wait', 'Đang chờ xe dừng về 0 km/h để kết thúc', { priority: true }); return; }
+        finalizeExam('zero-speed');
+      }
+
+      function finalizeExam(reason) {
+        if (State.finished) return;
+        State.finished = true; State.pendingFinish = false; closeOpenRuns(State.accelRuns); closeOpenRuns(State.decelRuns);
+        updateBadges(); saveHistory(reason);
+        const score = getScore(), verdict = (!State.disqualified && score >= RULES.passScore) ? 'Đạt' : 'Không đạt';
+        VoiceEngine.playCueAndSay('finish', `Kết thúc bài thi. ${score} điểm, ${verdict}`, { priority: true, delayMs: 140 });
+      }
+
+      function evaluateSpeedRules(speed) {
+        if (!State.started || State.finished) return;
+        if (State.departed && !State.departurePassed && speed >= RULES.departMinSpeed) { State.departurePassed = true; updateBadges(); VoiceEngine.playCueAndSay('pass', 'Đạt bài xuất phát', { priority: true }); }
+        const activeAccel = getActiveRun(State.accelRuns);
+        if (activeAccel) {
+          const gain = speed - activeAccel.startSpeed; if (gain > activeAccel.peakDelta) activeAccel.peakDelta = gain;
+          if (!activeAccel.passed && gain >= RULES.deltaThreshold) { activeAccel.passed = true; activeAccel.closed = true; updateBadges(); VoiceEngine.playCueAndSay('pass', `Đạt bài tăng tốc lượt ${activeAccel.index}`, { priority: true }); }
+        }
+        const activeDecel = getActiveRun(State.decelRuns);
+        if (activeDecel) {
+          const drop = activeDecel.startSpeed - speed; if (drop > activeDecel.maxDrop) activeDecel.maxDrop = drop;
+          if (!activeDecel.passed && drop >= RULES.deltaThreshold) { activeDecel.passed = true; activeDecel.closed = true; updateBadges(); VoiceEngine.playCueAndSay('pass', `Đạt bài giảm tốc lượt ${activeDecel.index}`, { priority: true }); }
+        }
+        if (State.pendingFinish && speed <= RULES.finishSpeed) finalizeExam('auto-zero');
+      }
+
+      function addFault(fault) {
+        if (State.finished) return;
+        State.faults.unshift({ uid: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, name: fault.name, pts: fault.pts, time: new Date().toLocaleTimeString('vi-VN', { hour12: false }) });
+        renderFaults(); renderKpis(); VoiceEngine.playCueAndSay('warn', `Trừ ${fault.pts} điểm. ${fault.name}. Còn ${getScore()} điểm`, { priority: true });
+      }
+
+      function removeFault(uid) { State.faults = State.faults.filter((f) => f.uid !== uid); renderFaults(); renderKpis(); }
+
+      function resetExam(silent = false) {
+        State.started = false; State.finished = false; State.pendingFinish = false; State.disqualified = false;
+        State.departed = false; State.departurePassed = false; State.elapsedSec = 0; State.accelRuns = []; State.decelRuns = []; State.faults = [];
+        GpsController.distanceMeters = 0; GpsController.lastCoords = null;
+        document.getElementById('kpiTimer').textContent = '00:00';
+        renderFaults(); updateBadges(); if (!silent) VoiceEngine.playCueAndSay('start', 'Đã làm mới lượt thi', { priority: true });
+      }
+
+      const GpsController = {
+        simMode: true, watchId: null, lastCoords: null, distanceMeters: 0,
+        setSimMode(enabled) {
+          this.simMode = Boolean(enabled);
+          const statusEl = document.getElementById('gpsStatusText'), coordEl = document.getElementById('lblCoord');
+          if (this.simMode) {
+            this.stopWatch(); if (statusEl) statusEl.textContent = 'GPS: Mô phỏng'; if (coordEl) coordEl.textContent = 'Lat/Lng: mô phỏng';
+            const slider = document.getElementById('simSpeedSlider'); if (slider) this.applySpeed(Number(slider.value) || 0, true);
+          } else { if (statusEl) statusEl.textContent = 'GPS: Đang xin quyền...'; this.startWatch(); }
+        },
+        startWatch() {
+          this.stopWatch();
+          if (!navigator.geolocation) { this.setSimMode(true); return; }
+          this.watchId = navigator.geolocation.watchPosition(
+            (pos) => {
+              if (this.simMode) return;
+              const rawKmh = (typeof pos.coords.speed === 'number' && pos.coords.speed >= 0) ? pos.coords.speed * 3.6 : this._calcSpeedFromCoords(pos.coords);
+              const statusEl = document.getElementById('gpsStatusText'), coordEl = document.getElementById('lblCoord');
+              if (statusEl) statusEl.textContent = `GPS: ±${Math.round(pos.coords.accuracy || 0)}m`;
+              if (coordEl) coordEl.textContent = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+              this.applySpeed(rawKmh, false);
+            },
+            (err) => { const statusEl = document.getElementById('gpsStatusText'); if (statusEl) statusEl.textContent = `GPS lỗi: ${err.message}`; },
+            { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+          );
+        },
+        stopWatch() { if (this.watchId !== null && navigator.geolocation) { navigator.geolocation.clearWatch(this.watchId); this.watchId = null; } },
+        _calcSpeedFromCoords(coords) {
+          const now = Date.now();
+          if (!this.lastCoords) { this.lastCoords = { lat: coords.latitude, lon: coords.longitude, ts: now }; return 0; }
+          const dt = (now - this.lastCoords.ts) / 1000; if (dt <= 0.3) return State.speed;
+          const dist = this._haversine(this.lastCoords.lat, this.lastCoords.lon, coords.latitude, coords.longitude);
+          this.distanceMeters += dist; this.lastCoords = { lat: coords.latitude, lon: coords.longitude, ts: now }; return (dist / dt) * 3.6;
+        },
+        _haversine(lat1, lon1, lat2, lon2) {
+          const R = 6371000, toRad = (d) => (d * Math.PI) / 180;
+          const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+          const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+          return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        },
+        applySpeed(rawSpeed, fromSim) {
+          if (fromSim && !this.simMode) { this.simMode = true; this.stopWatch(); const chk = document.getElementById('chkSimGps'); if (chk) chk.checked = true; }
+          if (!fromSim && this.simMode) return;
+          const prev = State.speed, speed = Math.max(0, Number(rawSpeed) || 0); State.speed = speed;
+          if (fromSim && State.started && !State.finished) this.distanceMeters += ((prev + speed) / 2 / 3.6) * 0.25;
+          const speedEl = document.getElementById('speedValue'); if (speedEl) speedEl.textContent = speed.toFixed(1);
+          renderKpis(); evaluateSpeedRules(speed);
+        },
+      };
+
+      function saveHistory(reason) {
+        try {
+          const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          const score = getScore(), aOk = State.accelRuns.filter((r) => r.passed).length, dOk = State.decelRuns.filter((r) => r.passed).length;
+          list.unshift({
+            time: new Date().toLocaleString('vi-VN'),
+            candidate: document.getElementById('inpCandidate')?.value.trim() || 'Thí sinh tự do',
+            score, verdict: (!State.disqualified && score >= RULES.passScore) ? 'Đạt' : 'Không đạt',
+            runs: `T:${aOk}/${State.accelRuns.length} • G:${dOk}/${State.decelRuns.length}`,
+            distanceKm: (GpsController.distanceMeters / 1000).toFixed(2), reason,
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 50))); renderHistory();
+        } catch (_) {}
+      }
+
+      function renderHistory() {
+        const body = document.getElementById('historyBody'); if (!body) return;
+        try {
+          const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          body.innerHTML = list.length
+            ? list.map((row) => `<tr><td>${row.time}</td><td>${row.candidate}</td><td><strong>${row.score}</strong></td><td>${row.verdict}</td><td>${row.runs}</td><td>${row.distanceKm} km</td></tr>`).join('')
+            : '<tr><td colspan="6" style="color:#94a3b8;">Chưa có lịch sử.</td></tr>';
+        } catch (_) {}
+      }
+
+      function bindUI() {
+        VoiceEngine.init();
+        const faultGrid = document.getElementById('faultGrid');
+        if (faultGrid) FAULTS.forEach((f) => {
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fault-btn';
+          btn.innerHTML = `<span>${f.name}</span><span class="pts">Trừ ${f.pts} điểm</span>`;
+          btn.addEventListener('click', () => addFault(f)); faultGrid.appendChild(btn);
+        });
+        document.getElementById('logList')?.addEventListener('click', (e) => { const btn = e.target.closest('[data-remove-fault]'); if (btn) removeFault(btn.getAttribute('data-remove-fault')); });
+        document.getElementById('btnUnlockVoice')?.addEventListener('click', () => VoiceEngine.unlock());
+        document.getElementById('btnPrint')?.addEventListener('click', () => window.print());
+        document.getElementById('btnResetExam')?.addEventListener('click', () => resetExam(false));
+        document.getElementById('btnDepart')?.addEventListener('click', startDeparture);
+        document.getElementById('btnAccel')?.addEventListener('click', triggerAccelRun);
+        document.getElementById('btnDecel')?.addEventListener('click', triggerDecelRun);
+        document.getElementById('btnFinish')?.addEventListener('click', requestFinishExam);
+        document.getElementById('btnDisqualify')?.addEventListener('click', () => { State.disqualified = true; finalizeExam('disqualified'); });
+        document.getElementById('chkVoiceEnabled')?.addEventListener('change', (e) => { VoiceEngine.enabled = Boolean(e.target.checked); });
+        document.getElementById('selVoice')?.addEventListener('change', (e) => { VoiceEngine.selectedVoiceURI = e.target.value; VoiceEngine.refreshVoices(); });
+        document.getElementById('rngRate')?.addEventListener('input', (e) => {
+          VoiceEngine.rate = Number(e.target.value) || 1.0; const lbl = document.getElementById('lblRate'); if (lbl) lbl.textContent = `${VoiceEngine.rate.toFixed(2)}x`;
+        });
+        document.getElementById('chkSimGps')?.addEventListener('change', (e) => GpsController.setSimMode(e.target.checked));
+        const slider = document.getElementById('simSpeedSlider'), onSlider = (e) => GpsController.applySpeed(Number(e.target.value) || 0, true);
+        slider?.addEventListener('input', onSlider); slider?.addEventListener('change', onSlider);
+        document.getElementById('btnClearHistory')?.addEventListener('click', () => { try { localStorage.removeItem(STORAGE_KEY); } catch (_) {} renderHistory(); });
+        renderFaults(); updateBadges(); renderHistory();
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindUI);
+      else bindUI();
+    })();
+  </script>
+</body>
+</html>
